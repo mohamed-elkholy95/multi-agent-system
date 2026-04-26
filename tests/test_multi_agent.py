@@ -31,6 +31,25 @@ def test_agent_message_is_frozen() -> None:
         msg.content = "mutated"  # type: ignore[misc]
 
 
+def test_agent_message_metadata_defaults_empty_and_unshared() -> None:
+    a = AgentMessage(role="user", content="hi")
+    b = AgentMessage(role="user", content="hi")
+    assert a.metadata == {}
+    # default_factory must not return a shared instance
+    assert a.metadata is not b.metadata
+
+
+def test_agent_message_accepts_metadata() -> None:
+    msg = AgentMessage(
+        role="agent",
+        content="ok",
+        agent_name="writer",
+        metadata={"confidence": 0.92, "latency_ms": 134},
+    )
+    assert msg.metadata["confidence"] == 0.92
+    assert msg.metadata["latency_ms"] == 134
+
+
 # --- llm + agents ------------------------------------------------------------
 
 

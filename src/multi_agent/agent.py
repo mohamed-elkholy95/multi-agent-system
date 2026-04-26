@@ -42,7 +42,17 @@ class BaseAgent:
 
 
 class ResearcherAgent(BaseAgent):
-    """Gathers background context for the user task."""
+    """Gathers background context for the user task.
+
+    The Researcher is usually the first agent in a pipeline. Its job is to
+    understand the request, surface the relevant facts and constraints,
+    and hand a structured briefing to the agents that come after it.
+
+    Why have a dedicated researcher rather than letting the writer figure
+    things out? Specialization. Asking one agent to research *and* write
+    *and* review tends to produce mushy output. A separate researcher gives
+    the LLM a single narrow goal: list what matters, then stop.
+    """
 
     name = "researcher"
     description = "Gathers background context for the requested task."
@@ -53,7 +63,16 @@ class ResearcherAgent(BaseAgent):
 
 
 class WriterAgent(BaseAgent):
-    """Drafts a prose response for the user task."""
+    """Drafts a prose response for the user task.
+
+    The Writer turns the Researcher's briefing into something a human can
+    read. Its system prompt focuses on clarity and structure rather than
+    on gathering new facts — the Researcher already did that.
+
+    Pipelining matters here: the Writer can produce a clean response
+    because it isn't also doing research, and a downstream Reviewer will
+    catch the gaps it leaves.
+    """
 
     name = "writer"
     description = "Drafts the user-facing response."
@@ -64,7 +83,13 @@ class WriterAgent(BaseAgent):
 
 
 class CoderAgent(BaseAgent):
-    """Produces a code snippet for the user task."""
+    """Produces a code snippet for the user task.
+
+    The Coder narrows the LLM's output to one concrete artifact: a fenced
+    Python block, no surrounding prose. That constraint makes the result
+    easy to lift into a file or a test, and easy for a downstream agent
+    (or a human) to evaluate.
+    """
 
     name = "coder"
     description = "Produces an example code snippet implementing the task."
@@ -75,7 +100,13 @@ class CoderAgent(BaseAgent):
 
 
 class ReviewerAgent(BaseAgent):
-    """Reviews the user task and reports findings."""
+    """Reviews the user task and reports findings.
+
+    The Reviewer closes the loop. It looks at whatever earlier agents
+    produced and gives a verdict the user can act on. Splitting reviewing
+    out from writing is what gives the pipeline its self-correcting
+    quality: the reviewer hasn't written the draft, so it can be honest.
+    """
 
     name = "reviewer"
     description = "Reviews the user task and reports findings."
